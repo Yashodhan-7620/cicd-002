@@ -37,4 +37,4 @@ def test_training_data_prediction():
 
     print("Model accuracy:", accuracy)
 
-    assert accuracy >= 0.80
+    assert accuracy >= 0.99
