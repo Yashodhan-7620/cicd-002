@@ -1,4 +1,38 @@
-name: ML Model CI
+# name: ML Model CI
+
+# on:
+#   push:
+#     branches: [main]
+
+#   pull_request:
+#     branches: [main]
+
+# jobs:
+
+#   test-model:
+
+#     runs-on: windows-latest
+
+#     steps:
+
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
+
+#       - name: Setup Python
+#         uses: actions/setup-python@v5
+#         with:
+#           python-version: "3.10"
+
+#       - name: Install dependencies
+#         run: pip install -r requirements.txt
+
+#       - name: Train model
+#         run: python train.py
+
+#       - name: Run tests
+#         run: pytest
+
+name: ML Model CI/CD
 
 on:
   push:
@@ -9,6 +43,9 @@ on:
 
 jobs:
 
+  # -------------------------
+  # CI: Train and Test
+  # -------------------------
   test-model:
 
     runs-on: windows-latest
@@ -24,10 +61,48 @@ jobs:
           python-version: "3.10"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
 
       - name: Train model
         run: python train.py
 
       - name: Run tests
         run: pytest
+
+
+  # -------------------------
+  # CD: Deploy
+  # -------------------------
+  deploy:
+
+    needs: test-model
+    runs-on: ubuntu-latest
+
+    # Deploy only when code is pushed to main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Deploy application
+        run: |
+          echo "Deploying ML model..."
+          # Add your actual deployment commands here
+          python deploy.py
+
+      - name: Deployment successful
+        run: echo "ML model deployed successfully!"
